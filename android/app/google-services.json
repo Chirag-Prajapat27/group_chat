@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "519869936032",
+    "project_id": "chats-cecf0",
+    "storage_bucket": "chats-cecf0.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:519869936032:android:979eb8ae78b4f7576874c5",
+        "android_client_info": {
+          "package_name": "com.chirag.chatdemo"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDQiktKyQ5WJBFnIeSf9Q-oRFs116H12XI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

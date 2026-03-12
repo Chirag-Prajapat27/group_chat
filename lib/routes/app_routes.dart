@@ -1,0 +1,32 @@
+import 'package:chat_demo/ui/auth/auth_binding.dart';
+import 'package:chat_demo/ui/auth/login_screen.dart';
+import 'package:chat_demo/ui/auth/otp_screen.dart';
+import 'package:chat_demo/ui/chat/chat_list_binding.dart';
+import 'package:chat_demo/ui/chat/chat_list_screen.dart';
+import 'package:chat_demo/ui/splash/splash_page.dart';
+import 'package:get/get_navigation/src/routes/get_route.dart';
+import 'package:get/get_navigation/src/routes/transitions_type.dart';
+
+import '../ui/profile/profile_screen.dart';
+
+class AppRoutes {
+  AppRoutes._();
+
+  static const String splash = '/splash';
+  static const String chatList = '/chat-list';
+  static const String profileScreen = '/profileScreen';
+  static const String loginScreen = '/loginScreen';
+  static const String otpScreen = '/otpScreen';
+
+  static List<GetPage> routes = [
+    // GetPage(name: intro, page: () => IntroPage(), transition: Transition.rightToLeft),
+    GetPage(name: splash, page: () => SplashPage(), transition: Transition.rightToLeft),
+    // GetPage(name: getStarted, page: () => GetStartedScreen(), binding: GetStartedBinding(), transition: Transition.rightToLeft),
+    GetPage(name: chatList, page: () => ChatListScreen(), binding: ChatListBinding(), transition: Transition.rightToLeft),
+    GetPage(name: profileScreen, page: () => ProfileScreen(), binding: AuthBinding(), transition: Transition.rightToLeft),
+    GetPage(name: loginScreen, page: () => LoginScreen(), binding: AuthBinding(), transition: Transition.rightToLeft),
+    GetPage(name: otpScreen, page: () => OtpScreen(), binding: AuthBinding(), transition: Transition.rightToLeft),
+
+  ];
+
+}
