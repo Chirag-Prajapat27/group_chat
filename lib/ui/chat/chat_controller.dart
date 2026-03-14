@@ -6,8 +6,6 @@ import '../../../data/service/chat_service.dart';
 
 class ChatController extends GetxController {
 
-  final ChatService _chatService = ChatService();
-
   final chats = <ChatModel>[].obs;
 
   final userId = "".obs; // replace with auth user
@@ -20,7 +18,7 @@ class ChatController extends GetxController {
   }
 
   void listenChats() {
-    _chatService.getChats(userId.value).listen((chatList) {
+    ChatService.instance.getChats(userId.value).listen((chatList) {
       chats.value = chatList;
     });
   }
