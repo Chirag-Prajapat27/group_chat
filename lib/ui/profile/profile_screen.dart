@@ -41,6 +41,8 @@ class ProfileScreen extends GetView<AuthController> {
                   name: controller.nameController.text,
                   phone: phone,
                   profile: "",
+                  online: false,
+                  lastSeen: null,
                 );
 
                 controller.saveUser(user);

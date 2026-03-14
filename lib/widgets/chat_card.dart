@@ -1,3 +1,4 @@
+/*
 import 'package:chat_demo/app_utils/utils.dart';
 import 'package:flutter/material.dart';
 import '../data/model/chat_model.dart';
@@ -98,3 +99,4 @@ class ChatCard extends StatelessWidget {
     );
   }
 }
+*/
