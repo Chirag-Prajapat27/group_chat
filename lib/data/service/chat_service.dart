@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import '../model/app_user_model.dart';
 import '../model/chat_model.dart';
 import '../model/message_model.dart';
+import '../model/user_model.dart';
 
 class ChatService {
   ChatService._();
@@ -12,6 +13,51 @@ class ChatService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
 
   String get currentUid => _auth.currentUser!.uid;
+
+  // ==========================
+  // CREATE GROUP CHAT
+  // ==========================
+  Future<String> createGroupChat({
+    required String groupName,
+    required List<UserModel> selectedUsers,
+  }) async {
+    final uid = currentUid;
+
+    final allMembers = <String>{uid};
+
+    for (final user in selectedUsers) {
+      allMembers.add(user.uid);
+    }
+
+    final users = allMembers.toList();
+
+    final Map<String, dynamic> unreadCounts = {
+      for (var userId in users) userId: 0,
+    };
+
+    final docRef = _firestore.collection('chats').doc();
+
+    await docRef.set({
+      "chatId": docRef.id,
+      "isGroup": true,
+      "groupName": groupName.trim(),
+      "groupImage": "",
+      "createdBy": uid,
+      "admins": [uid],
+      "users": users,
+      "lastMessage": "",
+      "lastMessageType": "text",
+      "lastMessageSenderId": "",
+      "lastMessageTime": FieldValue.serverTimestamp(),
+      "createdAt": FieldValue.serverTimestamp(),
+      "updatedAt": FieldValue.serverTimestamp(),
+      "unreadCounts": unreadCounts,
+    });
+
+    return docRef.id;
+  }
+
+
 
   Future<String> startOrOpenPrivateChat({
     required AppUserModel otherUser,
@@ -45,6 +91,9 @@ class ChatService {
     return chatId;
   }
 
+  // ==========================
+  // GET MY CHAT LIST (PRIVATE + GROUP)
+  // ==========================
   Stream<List<ChatModel>> getMyChats() {
     return _firestore
         .collection('chats')
@@ -53,81 +102,126 @@ class ChatService {
         .snapshots()
         .map((snapshot) {
       return snapshot.docs
-          .map((doc) => ChatModel.fromMap(doc.data()))
+          .map((doc) => ChatModel.fromMap(doc.data(), doc.id))
           .toList();
     });
   }
 
-  Stream<List<MessageModel>> getMessages(String chatId) {
+  // ==========================
+  // ADD MEMBERS TO GROUP
+  // ==========================
+  Future<void> addMembersToGroup({
+    required String chatId,
+    required List<UserModel> newUsers,
+  }) async {
+    final chatRef = _firestore.collection('chats').doc(chatId);
+
+    final chatDoc = await chatRef.get();
+
+    if (!chatDoc.exists) {
+      throw Exception("Group not found");
+    }
+
+    final data = chatDoc.data()!;
+    final List<String> existingUsers = List<String>.from(data['users'] ?? []);
+    final Map<String, dynamic> unreadCounts =
+    Map<String, dynamic>.from(data['unreadCounts'] ?? {});
+
+    for (final user in newUsers) {
+      if (!existingUsers.contains(user.uid)) {
+        existingUsers.add(user.uid);
+        unreadCounts[user.uid] = 0;
+      }
+    }
+
+    await chatRef.update({
+      "users": existingUsers,
+      "unreadCounts": unreadCounts,
+      "updatedAt": FieldValue.serverTimestamp(),
+    });
+  }
+
+
+  // ==========================
+  // READ CHAT MESSAGES
+  // ==========================
+  Stream<QuerySnapshot<Map<String, dynamic>>> getMessages(String chatId) {
     return _firestore
         .collection('chats')
         .doc(chatId)
         .collection('messages')
-        .orderBy('createdAt', descending: true)
-        .snapshots()
-        .map((snapshot) {
+        .orderBy('createdAt', descending: false)
+        .snapshots();
+  }
+
+  // ==========================
+  // SEND MESSAGE (GROUP OR PRIVATE)
+  // ==========================
+  Future<void> sendMessage({
+    required String chatId,
+    required String text,
+  }) async {
+    if (text.trim().isEmpty) return;
+
+    final uid = currentUid;
+    final chatRef = _firestore.collection('chats').doc(chatId);
+
+    final chatDoc = await chatRef.get();
+    if (!chatDoc.exists) throw Exception("Chat not found");
+
+    final chatData = chatDoc.data()!;
+    final users = List<String>.from(chatData['users'] ?? []);
+    final unreadCounts =
+    Map<String, dynamic>.from(chatData['unreadCounts'] ?? {});
+
+    for (final userId in users) {
+      if (userId == uid) {
+        unreadCounts[userId] = 0;
+      } else {
+        unreadCounts[userId] = (unreadCounts[userId] ?? 0) + 1;
+      }
+    }
+
+    final msgRef = chatRef.collection('messages').doc();
+
+    await msgRef.set({
+      "messageId": msgRef.id,
+      "senderId": uid,
+      "text": text.trim(),
+      "type": "text",
+      "seenBy": [uid],
+      "createdAt": FieldValue.serverTimestamp(),
+    });
+
+    await chatRef.update({
+      "lastMessage": text.trim(),
+      "lastMessageType": "text",
+      "lastMessageSenderId": uid,
+      "lastMessageTime": FieldValue.serverTimestamp(),
+      "updatedAt": FieldValue.serverTimestamp(),
+      "unreadCounts": unreadCounts,
+    });
+  }
+
+  // ==========================
+  // RESET MY UNREAD COUNT
+  // ==========================
+  Future<void> resetUnreadCount(String chatId) async {
+    await _firestore.collection('chats').doc(chatId).update({
+      "unreadCounts.$currentUid": 0,
+    });
+  }
+
+  // ==========================
+  // GET ALL USERS (for selection)
+  // ==========================
+  Stream<List<UserModel>> getAllUsers() {
+    return _firestore.collection('users').snapshots().map((snapshot) {
       return snapshot.docs
-          .map((doc) => MessageModel.fromMap(doc.data()))
+          .where((doc) => doc.id != currentUid)
+          .map((doc) => UserModel.fromMap(doc.data(), doc.id))
           .toList();
     });
   }
 
-  Future<void> sendMessage({
-    required String chatId,
-    required String receiverId,
-    required String text,
-  }) async {
-    final myUid = currentUid;
-
-    final messageRef = _firestore
-        .collection('chats')
-        .doc(chatId)
-        .collection('messages')
-        .doc();
-
-    final chatRef = _firestore.collection('chats').doc(chatId);
-
-    await _firestore.runTransaction((transaction) async {
-      final chatDoc = await transaction.get(chatRef);
-
-      if (!chatDoc.exists) {
-        throw Exception("Chat not found");
-      }
-
-      final chatData = chatDoc.data()!;
-      final unreadCounts = Map<String, dynamic>.from(chatData['unreadCounts'] ?? {});
-
-      unreadCounts[receiverId] = (unreadCounts[receiverId] ?? 0) + 1;
-
-      transaction.set(messageRef, {
-        'messageId': messageRef.id,
-        'senderId': myUid,
-        'receiverId': receiverId,
-        'text': text.trim(),
-        'type': 'text',
-        'seen': false,
-        'createdAt': FieldValue.serverTimestamp(),
-      });
-
-      transaction.update(chatRef, {
-        'lastMessage': text.trim(),
-        'lastMessageType': 'text',
-        'lastMessageSenderId': myUid,
-        'lastMessageTime': FieldValue.serverTimestamp(),
-        'updatedAt': FieldValue.serverTimestamp(),
-        'unreadCounts': unreadCounts,
-      });
-    });
-  }
-
-  Future<void> markMessagesAsRead({
-    required String chatId,
-    required String myUid,
-  }) async {
-    final chatRef = _firestore.collection('chats').doc(chatId);
-
-    await chatRef.update({
-      'unreadCounts.$myUid': 0,
-    });
-  }
 }

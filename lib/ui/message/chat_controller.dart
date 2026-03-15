@@ -1,55 +1,38 @@
-import 'dart:async';
-
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../../data/model/message_model.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../data/service/chat_service.dart';
 
 class ChatController extends GetxController {
-  late final String chatId;
-  late final String receiverId;
-  late final String receiverName;
-  late final String receiverProfile;
+  final ChatService _chatService = ChatService.instance;
 
-  final RxList<MessageModel> messages = <MessageModel>[].obs;
-  final RxBool isLoading = true.obs;
+  late String chatId;
+  late bool isGroup;
+  late String title;
+  late String profile;
+  late String receiverId;
 
-  final TextEditingController messageController = TextEditingController();
 
-  StreamSubscription<List<MessageModel>>? _subscription;
+  final messageController = TextEditingController();
+  RxBool isSending = false.obs;
 
-  String get myUid => FirebaseAuth.instance.currentUser!.uid;
+  Stream<QuerySnapshot<Map<String, dynamic>>>? messagesStream;
 
   @override
   void onInit() {
     super.onInit();
 
-    final args = Get.arguments as Map<String, dynamic>? ?? {};
+    final args = Get.arguments ?? {};
 
     chatId = args['chatId'] ?? '';
+    isGroup = args['isGroup'] ?? false;
+    title = args['title'] ?? 'Chat';
+    profile = args['profile'] ?? '';
     receiverId = args['receiverId'] ?? '';
-    receiverName = args['receiverName'] ?? 'User';
-    receiverProfile = args['receiverProfile'] ?? '';
 
-    if (chatId.isEmpty || receiverId.isEmpty) {
-      Get.snackbar(
-        'Error',
-        'Invalid chat arguments',
-        snackPosition: SnackPosition.BOTTOM,
-      );
-      return;
-    }
+    messagesStream = _chatService.getMessages(chatId);
 
-    _listenMessages();
-    _markChatAsRead();
-  }
-
-  void _listenMessages() {
-    _subscription = ChatService.instance.getMessages(chatId).listen((data) {
-      messages.assignAll(data);
-      isLoading.value = false;
-    });
+    _chatService.resetUnreadCount(chatId);
   }
 
   Future<void> sendMessage() async {
@@ -57,49 +40,23 @@ class ChatController extends GetxController {
     if (text.isEmpty) return;
 
     try {
-      await ChatService.instance.sendMessage(
+      isSending.value = true;
+
+      await _chatService.sendMessage(
         chatId: chatId,
-        receiverId: receiverId,
         text: text,
       );
 
       messageController.clear();
-    } catch (_) {
-      Get.snackbar(
-        'Error',
-        'Unable to send message',
-        snackPosition: SnackPosition.BOTTOM,
-      );
+    } catch (e) {
+      Get.snackbar("Error", e.toString());
+    } finally {
+      isSending.value = false;
     }
-  }
-
-  Future<void> _markChatAsRead() async {
-    try {
-      await ChatService.instance.markMessagesAsRead(
-        chatId: chatId,
-        myUid: myUid,
-      );
-    } catch (_) {}
-  }
-
-  String formatMessageTime(DateTime? dateTime) {
-    if (dateTime == null) return '';
-
-    final hour = dateTime.hour > 12
-        ? dateTime.hour - 12
-        : dateTime.hour == 0
-        ? 12
-        : dateTime.hour;
-
-    final minute = dateTime.minute.toString().padLeft(2, '0');
-    final amPm = dateTime.hour >= 12 ? 'PM' : 'AM';
-
-    return '$hour:$minute $amPm';
   }
 
   @override
   void onClose() {
-    _subscription?.cancel();
     messageController.dispose();
     super.onClose();
   }

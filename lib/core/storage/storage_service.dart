@@ -105,6 +105,17 @@ class StorageService {
 
   Future<void> saveFirebaseToken() async {
     FirebaseMessaging messaging = FirebaseMessaging.instance;
+
+    // WEB
+    if (kIsWeb) {
+      String? token = await messaging.getToken();
+      debugPrint("Web Firebase Token: $token");
+      if (token != null) {
+        setString(StorageKey.firebaseTokenKey, token);
+      }
+      return;
+    }
+
     if (Platform.isIOS) {
       String? apnsToken = await messaging.getAPNSToken();
       var fcmToken = "";

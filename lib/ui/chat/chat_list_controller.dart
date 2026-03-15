@@ -10,10 +10,16 @@ import '../../routes/app_routes.dart';
 class ChatListItemModel {
   final ChatModel chat;
   final AppUserModel otherUser;
+  final bool isGroup;
+  final String title;
+  final String profile;
 
   ChatListItemModel({
     required this.chat,
     required this.otherUser,
+    required this.isGroup,
+    required this.title,
+    required this.profile,
   });
 }
 
@@ -32,44 +38,78 @@ class ChatListController extends GetxController {
   }
 
   void _listenChats() {
-    _subscription = ChatService.instance.getMyChats().listen((chats) async {
-      try {
-        final List<ChatListItemModel> items = [];
+    isLoading.value = true;
 
-        for (final chat in chats) {
-          if (chat.isGroup) {
-            continue; // later we can handle group chat
+    _subscription = ChatService.instance.getMyChats().listen(
+          (chats) async {
+        try {
+          final List<ChatListItemModel> items = [];
+
+          for (final chat in chats) {
+            // ==========================
+            // GROUP CHAT
+            // ==========================
+            if (chat.isGroup) {
+              items.add(
+                ChatListItemModel(
+                  chat: chat,
+                  otherUser: AppUserModel(uid: '', name: '',
+                    profile: '', phone: '', online: false, lastSeen: DateTime(0),
+                  ),
+                  isGroup: true,
+                  title: chat.groupName.isNotEmpty
+                      ? chat.groupName
+                      : 'Group Chat',
+                  profile: chat.groupImage,
+                ),
+              );
+              continue;
+            }
+
+            // ==========================
+            // PRIVATE CHAT
+            // ==========================
+            final otherUserId = chat.users.firstWhere(
+                  (id) => id != myUid,
+              orElse: () => '',
+            );
+
+            if (otherUserId.isEmpty) continue;
+
+            final otherUser = await UserService.instance.getUserById(otherUserId);
+            if (otherUser == null) continue;
+
+            items.add(
+              ChatListItemModel(
+                chat: chat,
+                otherUser: otherUser,
+                isGroup: false,
+                title: otherUser.name,
+                profile: otherUser.profile,
+              ),
+            );
           }
 
-          final otherUserId = chat.users.firstWhere(
-                (id) => id != myUid,
-            orElse: () => '',
+          chatItems.assignAll(items);
+        } catch (e) {
+          Get.snackbar(
+            'Error',
+            'Unable to fetch chats',
+            snackPosition: SnackPosition.BOTTOM,
           );
-
-          if (otherUserId.isEmpty) continue;
-
-          final otherUser = await UserService.instance.getUserById(otherUserId);
-          if (otherUser == null) continue;
-
-          items.add(
-            ChatListItemModel(
-              chat: chat,
-              otherUser: otherUser,
-            ),
-          );
+        } finally {
+          isLoading.value = false;
         }
-
-        chatItems.assignAll(items);
-      } catch (_) {
+      },
+      onError: (error) {
+        isLoading.value = false;
         Get.snackbar(
           'Error',
-          'Unable to fetch chats',
+          error.toString(),
           snackPosition: SnackPosition.BOTTOM,
         );
-      } finally {
-        isLoading.value = false;
-      }
-    });
+      },
+    );
   }
 
   void goToUsersList() {
@@ -81,36 +121,12 @@ class ChatListController extends GetxController {
       AppRoutes.chatScreen,
       arguments: {
         'chatId': item.chat.chatId,
-        'receiverId': item.otherUser.uid,
-        'receiverName': item.otherUser.name,
-        'receiverProfile': item.otherUser.profile,
+        'isGroup': item.isGroup,
+        'title': item.title,
+        'receiverId': item.isGroup ? '' : item.otherUser.uid,
+        'profile': item.profile,
       },
     );
-  }
-
-  String formatLastTime(DateTime? dateTime) {
-    if (dateTime == null) return '';
-
-    final now = DateTime.now();
-
-    final isToday = now.year == dateTime.year &&
-        now.month == dateTime.month &&
-        now.day == dateTime.day;
-
-    if (isToday) {
-      final hour = dateTime.hour > 12
-          ? dateTime.hour - 12
-          : dateTime.hour == 0
-          ? 12
-          : dateTime.hour;
-
-      final minute = dateTime.minute.toString().padLeft(2, '0');
-      final amPm = dateTime.hour >= 12 ? 'PM' : 'AM';
-
-      return '$hour:$minute $amPm';
-    }
-
-    return '${dateTime.day}/${dateTime.month}/${dateTime.year}';
   }
 
   @override

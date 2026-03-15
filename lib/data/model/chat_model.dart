@@ -3,18 +3,26 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 class ChatModel {
   final String chatId;
   final bool isGroup;
+  final String groupName;
+  final String groupImage;
+  final String createdBy;
+  final List<String> admins;
   final List<String> users;
   final String lastMessage;
   final String lastMessageType;
   final String lastMessageSenderId;
-  final DateTime? lastMessageTime;
-  final DateTime? createdAt;
-  final DateTime? updatedAt;
+  final Timestamp? lastMessageTime;
+  final Timestamp? createdAt;
+  final Timestamp? updatedAt;
   final Map<String, dynamic> unreadCounts;
 
   ChatModel({
     required this.chatId,
     required this.isGroup,
+    required this.groupName,
+    required this.groupImage,
+    required this.createdBy,
+    required this.admins,
     required this.users,
     required this.lastMessage,
     required this.lastMessageType,
@@ -25,23 +33,21 @@ class ChatModel {
     required this.unreadCounts,
   });
 
-  factory ChatModel.fromMap(Map<String, dynamic> map) {
+  factory ChatModel.fromMap(Map<String, dynamic> map, String docId) {
     return ChatModel(
-      chatId: map['chatId'] ?? '',
+      chatId: docId,
       isGroup: map['isGroup'] ?? false,
+      groupName: map['groupName'] ?? '',
+      groupImage: map['groupImage'] ?? '',
+      createdBy: map['createdBy'] ?? '',
+      admins: List<String>.from(map['admins'] ?? []),
       users: List<String>.from(map['users'] ?? []),
       lastMessage: map['lastMessage'] ?? '',
       lastMessageType: map['lastMessageType'] ?? 'text',
       lastMessageSenderId: map['lastMessageSenderId'] ?? '',
-      lastMessageTime: map['lastMessageTime'] != null
-          ? (map['lastMessageTime'] as Timestamp).toDate()
-          : null,
-      createdAt: map['createdAt'] != null
-          ? (map['createdAt'] as Timestamp).toDate()
-          : null,
-      updatedAt: map['updatedAt'] != null
-          ? (map['updatedAt'] as Timestamp).toDate()
-          : null,
+      lastMessageTime: map['lastMessageTime'],
+      createdAt: map['createdAt'],
+      updatedAt: map['updatedAt'],
       unreadCounts: Map<String, dynamic>.from(map['unreadCounts'] ?? {}),
     );
   }

@@ -34,5 +34,28 @@
 </head>
 <body>
   <script src="flutter_bootstrap.js" async></script>
+  <script type="module">
+<!--    // Import the functions you need from the SDKs you need-->
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-analytics.js";
+<!--    // TODO: Add SDKs for Firebase products that you want to use-->
+<!--    // https://firebase.google.com/docs/web/setup#available-libraries-->
+
+<!--    // Your web app's Firebase configuration-->
+<!--    // For Firebase JS SDK v7.20.0 and later, measurementId is optional-->
+    const firebaseConfig = {
+      apiKey: "AIzaSyAX5ou-lbo_DIp4IIuCkddfdU1tFPnM1S4",
+      authDomain: "chats-cecf0.firebaseapp.com",
+      projectId: "chats-cecf0",
+      storageBucket: "chats-cecf0.firebasestorage.app",
+      messagingSenderId: "519869936032",
+      appId: "1:519869936032:web:da7240ffa4e691446874c5",
+      measurementId: "G-H8EX52BGLC"
+    };
+
+<!--    // Initialize Firebase-->
+    const app = initializeApp(firebaseConfig);
+    const analytics = getAnalytics(app);
+  </script>
 </body>
 </html>

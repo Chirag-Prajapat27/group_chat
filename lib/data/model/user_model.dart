@@ -29,7 +29,7 @@ class UserModel {
     };
   }
 
-  factory UserModel.fromMap(Map<String, dynamic> map) {
+  factory UserModel.fromMap(Map<String, dynamic> map, String docId) {
     return UserModel(
       uid: map['uid'],
       name: map['name'],
