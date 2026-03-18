@@ -72,7 +72,8 @@ class AuthController extends GetxController {
       isLoading.value = false;
 
       if (doc.exists) {
-        Get.offAllNamed(AppRoutes.chatList);
+        // Get.offAllNamed(AppRoutes.chatList);
+        Get.offAllNamed(AppRoutes.chatList2);
       } else {
         Get.offAllNamed(AppRoutes.profileScreen);
       }
@@ -92,7 +93,8 @@ class AuthController extends GetxController {
         .doc(user.uid)
         .set(user.toMap());
 
-    Get.offAllNamed(AppRoutes.chatList);
+    // Get.offAllNamed(AppRoutes.chatList);
+    Get.offAllNamed(AppRoutes.chatList2);
   }
 
   Future<void> logout() async {

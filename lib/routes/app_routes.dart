@@ -1,3 +1,10 @@
+import 'package:chat_demo/mediator_design_pattern/ui/all_users/all_user_binding.dart';
+import 'package:chat_demo/mediator_design_pattern/ui/all_users/all_users_screen.dart';
+import 'package:chat_demo/mediator_design_pattern/ui/chat_list/chat_list_binding2.dart';
+import 'package:chat_demo/mediator_design_pattern/ui/chat_list/chat_list_screen2.dart';
+import 'package:chat_demo/mediator_design_pattern/ui/chat_room/chat_room_binding.dart';
+import 'package:chat_demo/mediator_design_pattern/ui/chat_room/chat_room_screen.dart';
+import 'package:chat_demo/mediator_design_pattern/ui/create_group/create_group_binding.dart';
 import 'package:chat_demo/ui/auth/auth_binding.dart';
 import 'package:chat_demo/ui/auth/login_screen.dart';
 import 'package:chat_demo/ui/auth/otp_screen.dart';
@@ -30,6 +37,11 @@ class AppRoutes {
   static const String chatScreen = '/chatScreen';
   static const String createGroupScreen = '/createGroupScreen';
 
+  static const chatList2 = '/chatList';
+  static const allUsers = '/all-users';
+  static const chatRoom = '/chat-room';
+  static const createGroup = '/create-group';
+
   static List<GetPage> routes = [
     // GetPage(name: intro, page: () => IntroPage(), transition: Transition.rightToLeft),
     GetPage(name: splash, page: () => const SplashPage(), transition: Transition.rightToLeft),
@@ -40,8 +52,12 @@ class AppRoutes {
     GetPage(name: usersListScreen, page: () => const UsersListScreen(), binding: UserListBinding(), transition: Transition.rightToLeft),
     GetPage(name: AppRoutes.chatScreen, page: () => const ChatScreen(), binding: ChatBinding(), transition: Transition.rightToLeft,),
     GetPage(name: createGroupScreen, page: () => const CreateGroupScreen(),
-        binding: BindingsBuilder(() {Get.lazyPut<CreateGroupController>(() => CreateGroupController());}),
-        transition: Transition.rightToLeft),
+        binding: BindingsBuilder(() {Get.lazyPut<CreateGroupController>(() => CreateGroupController());}), transition: Transition.rightToLeft),
+
+    GetPage(name: chatRoom, page: () => const ChatRoomScreen(), binding: ChatRoomBinding(), transition: Transition.rightToLeft),
+    GetPage(name: allUsers, page: () => const AllUsersScreen(), binding: AllUserBinding(), transition: Transition.rightToLeft),
+    GetPage(name: chatList2, page: () => const ChatListScreen2(), binding: ChatListBinding2(), transition: Transition.rightToLeft),
+    GetPage(name: createGroup, page: () => const CreateGroupScreen(), binding: CreateGroupBinding(), transition: Transition.rightToLeft),
   ];
 
 }

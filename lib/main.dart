@@ -1,3 +1,4 @@
+import 'package:chat_demo/app/initial_binding.dart';
 import 'package:chat_demo/routes/app_routes.dart';
 import 'package:chat_demo/theme/ThemeController.dart';
 import 'package:chat_demo/theme/app_theme.dart';
@@ -17,18 +18,21 @@ Future<void> main() async {
   await SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,
   ]);
-  await Firebase.initializeApp(
+  if (Firebase.apps.isEmpty) {
+    await Firebase.initializeApp();
+  }
+  // await Firebase.initializeApp(
     // options: DefaultFirebaseOptions.currentPlatform,
-    options: const FirebaseOptions(
-        apiKey: "AIzaSyAX5ou-lbo_DIp4IIuCkddfdU1tFPnM1S4",
-        authDomain: "chats-cecf0.firebaseapp.com",
-        projectId: "chats-cecf0",
-        storageBucket: "chats-cecf0.firebasestorage.app",
-        messagingSenderId: "519869936032",
-        appId: "1:519869936032:web:da7240ffa4e691446874c5",
-        measurementId: "G-H8EX52BGLC"
-    )
-  );
+    // options: const FirebaseOptions(
+    //     apiKey: "AIzaSyAX5ou-lbo_DIp4IIuCkddfdU1tFPnM1S4",
+    //     authDomain: "chats-cecf0.firebaseapp.com",
+    //     projectId: "chats-cecf0",
+    //     storageBucket: "chats-cecf0.firebasestorage.app",
+    //     messagingSenderId: "519869936032",
+    //     appId: "1:519869936032:web:da7240ffa4e691446874c5",
+    //     measurementId: "G-H8EX52BGLC"
+    // )
+  // );
   final storageService = await StorageService.init();
   // await storageService.saveDeviceID();
   Get.put(LocaleController());
@@ -59,6 +63,7 @@ class MyApp extends StatelessWidget {
                 supportedLocales: const [Locale('en'), Locale('es')],
                 debugShowCheckedModeBanner: false,
               // initialBinding: AppInitializationBinding(),
+                initialBinding: InitialBinding(),
                 theme: AppTheme.light(),
                 darkTheme: AppTheme.dark(),
                 themeMode: ThemeMode.system,

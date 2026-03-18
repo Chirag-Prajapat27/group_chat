@@ -43,7 +43,8 @@ class _SplashPageState extends State<SplashPage> {
     if(user == null) {
       Get.offAllNamed(AppRoutes.loginScreen);
     } else {
-      Get.offAllNamed(AppRoutes.chatList);
+      // Get.offAllNamed(AppRoutes.chatList);
+      Get.offAllNamed(AppRoutes.chatList2);
     }
 
     // if (fromNotification) {
