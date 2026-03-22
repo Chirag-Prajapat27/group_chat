@@ -20,8 +20,10 @@ class ChatRepository {
         .where('isDeleted', isEqualTo: false)
         .orderBy('lastMessageAt', descending: true)
         .snapshots()
-        .map((snapshot) =>
-        snapshot.docs.map((e) => ChatModel.fromMap(e.data())).toList());
+        .map(
+          (snapshot) =>
+              snapshot.docs.map((e) => ChatModel.fromMap(e.data())).toList(),
+        );
   }
 
   Stream<List<MessageModel>> getMessages(String chatId) {
@@ -30,8 +32,10 @@ class ChatRepository {
         .collection(FirebaseConstants.messages)
         .orderBy('createdAt', descending: false)
         .snapshots()
-        .map((snapshot) =>
-        snapshot.docs.map((e) => MessageModel.fromMap(e.data())).toList());
+        .map(
+          (snapshot) =>
+              snapshot.docs.map((e) => MessageModel.fromMap(e.data())).toList(),
+        );
   }
 
   Stream<QuerySnapshot<Map<String, dynamic>>> getAllUsers() {
@@ -42,7 +46,9 @@ class ChatRepository {
     return _chatRef.doc(chatId).get();
   }
 
-  Future<QuerySnapshot<Map<String, dynamic>>> findSingleChat(List<String> members) {
+  Future<QuerySnapshot<Map<String, dynamic>>> findSingleChat(
+    List<String> members,
+  ) {
     return _chatRef
         .where('type', isEqualTo: 'single')
         .where('members', arrayContainsAny: members)

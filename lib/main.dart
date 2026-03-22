@@ -4,6 +4,7 @@ import 'package:chat_demo/theme/ThemeController.dart';
 import 'package:chat_demo/theme/app_theme.dart';
 import 'package:chat_demo/widgets/locale_controller.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -18,21 +19,7 @@ Future<void> main() async {
   await SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,
   ]);
-  if (Firebase.apps.isEmpty) {
-    await Firebase.initializeApp();
-  }
-  // await Firebase.initializeApp(
-    // options: DefaultFirebaseOptions.currentPlatform,
-    // options: const FirebaseOptions(
-    //     apiKey: "AIzaSyAX5ou-lbo_DIp4IIuCkddfdU1tFPnM1S4",
-    //     authDomain: "chats-cecf0.firebaseapp.com",
-    //     projectId: "chats-cecf0",
-    //     storageBucket: "chats-cecf0.firebasestorage.app",
-    //     messagingSenderId: "519869936032",
-    //     appId: "1:519869936032:web:da7240ffa4e691446874c5",
-    //     measurementId: "G-H8EX52BGLC"
-    // )
-  // );
+  await initFirebase();
   final storageService = await StorageService.init();
   // await storageService.saveDeviceID();
   Get.put(LocaleController());
@@ -72,5 +59,23 @@ class MyApp extends StatelessWidget {
             )
         ),
     );
+  }
+}
+
+Future<void> initFirebase() async {
+  if (kIsWeb) {
+    await Firebase.initializeApp(
+      options: const FirebaseOptions(
+          apiKey: "AIzaSyAX5ou-lbo_DIp4IIuCkddfdU1tFPnM1S4",
+          authDomain: "chats-cecf0.firebaseapp.com",
+          projectId: "chats-cecf0",
+          storageBucket: "chats-cecf0.firebasestorage.app",
+          messagingSenderId: "519869936032",
+          appId: "1:519869936032:web:da7240ffa4e691446874c5",
+          measurementId: "G-H8EX52BGLC"
+      )
+    );
+  } else {
+    await Firebase.initializeApp();
   }
 }
