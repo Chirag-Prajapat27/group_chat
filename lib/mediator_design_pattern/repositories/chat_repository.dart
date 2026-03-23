@@ -16,7 +16,7 @@ class ChatRepository {
 
   Stream<List<ChatModel>> getUserChats(String userId) {
     return _chatRef
-        .where('members', arrayContains: userId)
+        .where('users', arrayContains: userId)
         .where('isDeleted', isEqualTo: false)
         .orderBy('lastMessageAt', descending: true)
         .snapshots()
@@ -47,11 +47,11 @@ class ChatRepository {
   }
 
   Future<QuerySnapshot<Map<String, dynamic>>> findSingleChat(
-    List<String> members,
+    List<String> users,
   ) {
     return _chatRef
         .where('type', isEqualTo: 'single')
-        .where('members', arrayContainsAny: members)
+        .where('users', arrayContainsAny: users)
         .get();
   }
 
@@ -84,23 +84,23 @@ class ChatRepository {
   Future<void> updateGroup({
     required String chatId,
     required String name,
-    required List<String> members,
+    required List<String> users,
     required List<String> admins,
   }) async {
     await _chatRef.doc(chatId).update({
       'name': name,
-      'members': members,
+      'users': users,
       'admins': admins,
       'updatedAt': DateTime.now().millisecondsSinceEpoch,
     });
   }
 
-  Future<void> addMembers({
+  Future<void> addUsers({
     required String chatId,
-    required List<String> newMembers,
+    required List<String> newUsers,
   }) async {
     await _chatRef.doc(chatId).update({
-      'members': FieldValue.arrayUnion(newMembers),
+      'users': FieldValue.arrayUnion(newUsers),
       'updatedAt': DateTime.now().millisecondsSinceEpoch,
     });
   }
@@ -110,7 +110,7 @@ class ChatRepository {
     required String userId,
   }) async {
     await _chatRef.doc(chatId).update({
-      'members': FieldValue.arrayRemove([userId]),
+      'users': FieldValue.arrayRemove([userId]),
       'admins': FieldValue.arrayRemove([userId]),
       'updatedAt': DateTime.now().millisecondsSinceEpoch,
     });

@@ -1,18 +1,17 @@
 import 'package:chat_demo/mediator_design_pattern/models/app_user_model.dart';
 import 'package:chat_demo/routes/app_routes.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../mediators/chat_mediator.dart';
 
-class CreateGroupController extends GetxController {
-  final ChatMediator mediator;
-  final String currentUserId;
+class CreateGroupPageController extends GetxController {
 
-  CreateGroupController({
-    required this.mediator,
-    required this.currentUserId,
-  });
+  final ChatMediator mediator = Get.find<ChatMediator>();
+  final FirebaseAuth _auth = FirebaseAuth.instance;
+
+  String get currentUserId => _auth.currentUser?.uid ?? '';
 
   final groupNameController = TextEditingController();
   final selectedUsers = <AppUserModel>[].obs;

@@ -2,15 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../mediator_design_pattern/models/app_user_model.dart';
 import '../all_users/all_users_controller.dart';
-import 'create_group_controller.dart';
+import 'create_group_page_controller.dart';
 
-class CreateGroupScreen extends GetView<CreateGroupController> {
-  const CreateGroupScreen({super.key});
+class CreateGroupPage extends GetView<CreateGroupPageController> {
+  const CreateGroupPage({super.key});
 
   @override
   Widget build(BuildContext context) {
     // We reuse AllUsersController if already available
-    final allUsersController = Get.find<AllUsersController>();
+    final allUsersController = Get.put(AllUsersController());
 
     return Scaffold(
       appBar: AppBar(

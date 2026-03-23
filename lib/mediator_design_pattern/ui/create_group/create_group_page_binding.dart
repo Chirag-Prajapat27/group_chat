@@ -4,9 +4,11 @@ import 'package:get/get_core/src/get_main.dart';
 import 'package:get/get_instance/src/bindings_interface.dart';
 import 'package:get/get_instance/src/extension_instance.dart';
 
-class CreateGroupBinding extends Bindings {
+import 'create_group_page_controller.dart';
+
+class CreateGroupPageBinding extends Bindings {
   @override
   void dependencies() {
-    Get.lazyPut(() => CreateGroupController());
+    Get.lazyPut(() => CreateGroupPageController());
   }
 }

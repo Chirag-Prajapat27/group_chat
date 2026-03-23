@@ -4,7 +4,8 @@ import 'package:chat_demo/mediator_design_pattern/ui/chat_list/chat_list_binding
 import 'package:chat_demo/mediator_design_pattern/ui/chat_list/chat_list_screen2.dart';
 import 'package:chat_demo/mediator_design_pattern/ui/chat_room/chat_room_binding.dart';
 import 'package:chat_demo/mediator_design_pattern/ui/chat_room/chat_room_screen.dart';
-import 'package:chat_demo/mediator_design_pattern/ui/create_group/create_group_binding.dart';
+import 'package:chat_demo/mediator_design_pattern/ui/create_group/create_group_page.dart';
+import 'package:chat_demo/mediator_design_pattern/ui/create_group/create_group_page_binding.dart';
 import 'package:chat_demo/ui/auth/auth_binding.dart';
 import 'package:chat_demo/ui/auth/login_screen.dart';
 import 'package:chat_demo/ui/auth/otp_screen.dart';
@@ -57,7 +58,7 @@ class AppRoutes {
     GetPage(name: chatRoom, page: () => const ChatRoomScreen(), binding: ChatRoomBinding(), transition: Transition.rightToLeft),
     GetPage(name: allUsers, page: () => const AllUsersScreen(), binding: AllUserBinding(), transition: Transition.rightToLeft),
     GetPage(name: chatList2, page: () => const ChatListScreen2(), binding: ChatListBinding2(), transition: Transition.rightToLeft),
-    GetPage(name: createGroup, page: () => const CreateGroupScreen(), binding: CreateGroupBinding(), transition: Transition.rightToLeft),
+    GetPage(name: createGroup, page: () => const CreateGroupPage(), binding: CreateGroupPageBinding(), transition: Transition.rightToLeft),
   ];
 
 }

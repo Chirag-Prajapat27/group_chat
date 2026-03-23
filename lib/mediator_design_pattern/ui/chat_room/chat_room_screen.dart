@@ -230,7 +230,7 @@ class ChatRoomScreen extends GetView<ChatRoomController> {
               ),
             ),
             const SizedBox(height: 12),
-            ...controller.chat.members.map(
+            ...controller.chat.users.map(
                   (memberId) => ListTile(
                 title: Text(memberId),
                 trailing: IconButton(

@@ -23,7 +23,7 @@ abstract class ChatMediator {
   Future<void> editGroup({
     required String chatId,
     required String groupName,
-    required List<String> members,
+    required List<String> users,
     required List<String> admins,
   });
 

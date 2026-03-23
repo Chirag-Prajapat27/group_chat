@@ -18,8 +18,8 @@ class FirebaseChatMediator implements ChatMediator {
 
     for (final chat in chats) {
       if (chat.type == 'single' &&
-          chat.members.length == 2 &&
-          chat.members.contains(otherUserId)) {
+          chat.users.length == 2 &&
+          chat.users.contains(otherUserId)) {
         return chat;
       }
     }
@@ -33,7 +33,7 @@ class FirebaseChatMediator implements ChatMediator {
       name: null,
       imageUrl: null,
       createdBy: currentUserId,
-      members: [currentUserId, otherUserId],
+      users: [currentUserId, otherUserId],
       admins: [currentUserId],
       lastMessage: '',
       lastMessageType: '',
@@ -57,7 +57,7 @@ class FirebaseChatMediator implements ChatMediator {
     final now = DateTime.now().millisecondsSinceEpoch;
     final chatId = IdGenerator.generateChatId();
 
-    final members = {...memberIds, currentUserId}.toList();
+    final users = {...memberIds, currentUserId}.toList();
 
     final chat = ChatModel(
       id: chatId,
@@ -65,7 +65,7 @@ class FirebaseChatMediator implements ChatMediator {
       name: groupName,
       imageUrl: null,
       createdBy: currentUserId,
-      members: members,
+      users: users,
       admins: [currentUserId],
       lastMessage: 'Group created',
       lastMessageType: 'system',
@@ -137,13 +137,13 @@ class FirebaseChatMediator implements ChatMediator {
   Future<void> editGroup({
     required String chatId,
     required String groupName,
-    required List<String> members,
+    required List<String> users,
     required List<String> admins,
   }) async {
     await _repository.updateGroup(
       chatId: chatId,
       name: groupName,
-      members: members,
+      users: users,
       admins: admins,
     );
   }
@@ -153,9 +153,9 @@ class FirebaseChatMediator implements ChatMediator {
     required String chatId,
     required List<String> userIds,
   }) async {
-    await _repository.addMembers(
+    await _repository.addUsers(
       chatId: chatId,
-      newMembers: userIds,
+      newUsers: userIds,
     );
   }
 

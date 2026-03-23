@@ -4,7 +4,7 @@ class ChatModel {
   final String? name;
   final String? imageUrl;
   final String createdBy;
-  final List<String> members;
+  final List<String> users;
   final List<String> admins;
   final String lastMessage;
   final String lastMessageType;
@@ -20,7 +20,7 @@ class ChatModel {
     this.name,
     this.imageUrl,
     required this.createdBy,
-    required this.members,
+    required this.users,
     required this.admins,
     required this.lastMessage,
     required this.lastMessageType,
@@ -38,7 +38,7 @@ class ChatModel {
       name: map['name'],
       imageUrl: map['imageUrl'],
       createdBy: map['createdBy'] ?? '',
-      members: List<String>.from(map['members'] ?? []),
+      users: List<String>.from(map['users'] ?? []),
       admins: List<String>.from(map['admins'] ?? []),
       lastMessage: map['lastMessage'] ?? '',
       lastMessageType: map['lastMessageType'] ?? '',
@@ -57,7 +57,7 @@ class ChatModel {
       'name': name,
       'imageUrl': imageUrl,
       'createdBy': createdBy,
-      'members': members,
+      'users': users,
       'admins': admins,
       'lastMessage': lastMessage,
       'lastMessageType': lastMessageType,

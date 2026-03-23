@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:chat_demo/app_utils/app_snackbar.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -29,6 +30,7 @@ class ChatRoomController extends GetxController {
     super.onInit();
     chat = Get.arguments as ChatModel;
     listenMessages();
+    AppSnackBar.showSnackBar(msg: "NAME :: $currentUserName");
   }
 
   void listenMessages() {

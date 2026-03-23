@@ -26,19 +26,6 @@ class _SplashPageState extends State<SplashPage> {
   }
 
   Future<void> _handleNavigation() async {
-    // final isFirstTimeUser = storageService.getBool(StorageKey.firstTime) ?? true;
-    // final isUserLoggedIn = storageService.getBool(StorageKey.hasLoggedIn) ?? false;
-    // final fromNotification = storageService.getBool(StorageKey.fromNotification) ?? false;
-
-    // if (isFirstTimeUser) {
-    //   Get.offAllNamed(AppRoutes.intro);
-    //   return;
-    // }
-    //
-    // if (!isUserLoggedIn) {
-    //   Get.offAllNamed(AppRoutes.login);
-    //   return;
-    // }
 
     if(user == null) {
       Get.offAllNamed(AppRoutes.loginScreen);
@@ -47,12 +34,6 @@ class _SplashPageState extends State<SplashPage> {
       Get.offAllNamed(AppRoutes.chatList2);
     }
 
-    // if (fromNotification) {
-    //   storageService.setBool(StorageKey.fromNotification, false);
-    //   Get.offAllNamed(AppRoutes.notificationScreen,arguments: {'fromMain' : true});
-    // } else {
-    //   Get.offAllNamed(AppRoutes.verifyPin, arguments: {'userId': storageService.getString(StorageKey.userId)});
-    // }
   }
 
   @override
